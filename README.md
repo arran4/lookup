@@ -40,33 +40,6 @@ go get github.com/arran4/lookup
 | **Invalidor** | Represents an invalid path while still implementing `Pathor`. |
 | **Relator** | Stores relative lookups used by modifiers such as `This`, `Parent` and `Result`. |
 
-## Command-line queries
-
-From a checkout that includes the unified command, run `go install ./cmd/a4lookup`.
-
-```sh
-a4lookup json -f input.json -strict -e 'items[0].name' 'items[-1].name'
-a4lookup yaml -f input.yaml -raw 'service.name'
-printf '{"price":12,"quantity":3}\n' | a4lookup jsonata 'price * quantity'
-a4lookup jsonata -f input.json -b bindings.json -e '{"label": $label, "items": items}'
-```
-
-JSONata reads a stream of JSON documents and emits one JSON value per defined
-result, with explicit null emitted as `null`. Supply external bindings as one
-JSON object in the bindings file, for example `{"label":"inventory"}`.
-A parse, data, or evaluation error exits with status 1.
-
-For existing SimplePath scripts, replace either JSON executable name with
-`a4lookup json`, or either YAML executable name with `a4lookup yaml`. Keep
-the existing arguments. The four legacy executables and their man pages are
-still shipped, including the historical spellings. This release introduces the
-unified command as the migration target. Removal of legacy names would require
-a separately announced compatibility decision and downstream packaging updates.
-
-The generated command tree and man pages use go-subcommand v0.0.35. Run
-`go generate ./internal/cli` to regenerate them. Generation uses the tool's
-Go 1.26 minimum, while normal Lookup builds use the module's declared Go version.
-
 ## JSONata Support
 
 `lookup` includes a parsing engine for [JSONata](https://jsonata.org/), a lightweight query and transformation language.
@@ -453,6 +426,33 @@ Versioned releases are published automatically when a Git tag starting with
 `v` is pushed. The release workflow runs [GoReleaser](https://goreleaser.com)
 to build binaries for all supported platforms, package the man pages and upload
 the archives to GitHub.
+
+## Command-line queries
+
+From a checkout that includes the unified command, run `go install ./cmd/a4lookup`.
+
+```sh
+a4lookup json -f input.json -strict -e 'items[0].name' 'items[-1].name'
+a4lookup yaml -f input.yaml -raw 'service.name'
+printf '{"price":12,"quantity":3}\n' | a4lookup jsonata 'price * quantity'
+a4lookup jsonata -f input.json -b bindings.json -e '{"label": $label, "items": items}'
+```
+
+JSONata reads a stream of JSON documents and emits one JSON value per defined
+result, with explicit null emitted as `null`. Supply external bindings as one
+JSON object in the bindings file, for example `{"label":"inventory"}`.
+A parse, data, or evaluation error exits with status 1.
+
+For existing SimplePath scripts, replace either JSON executable name with
+`a4lookup json`, or either YAML executable name with `a4lookup yaml`. Keep
+the existing arguments. The four legacy executables and their man pages are
+still shipped, including the historical spellings. This release introduces the
+unified command as the migration target. Removal of legacy names would require
+a separately announced compatibility decision and downstream packaging updates.
+
+The generated command tree and man pages use go-subcommand v0.0.35. Run
+`go generate ./internal/cli` to regenerate them. Generation uses the tool's
+Go 1.26 minimum, while normal Lookup builds use the module's declared Go version.
 
 ## Extensions
 
