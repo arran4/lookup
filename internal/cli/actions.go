@@ -1,7 +1,7 @@
 // Package main is a command `a4lookup` -- Query JSON and YAML with SimplePath or JSONata.
 package cli
 
-//go:generate go run github.com/arran4/go-subcommand/cmd/gosubc@v0.0.35 generate --dir ../.. --path internal/cli --man-dir man --force --timestamp=false --project-provenance=false --emit-go-generate=false --prov-version v0.0.35 --replace-template cli-gen
+//go:generate go run github.com/arran4/go-subcommand/cmd/gosubc@v0.0.35 generate --dir ../.. --path internal/cli --man-dir ../../man --force --timestamp=false --project-provenance=false --emit-go-generate=false --prov-version v0.0.35 --replace-template cli-gen
 
 import (
 	"fmt"
