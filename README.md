@@ -472,7 +472,7 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | boolean-expresssions | 25 | 6 | 0 |
 | closures | 0 | 2 | 0 |
 | comments | 3 | 0 | 1 |
-| comparison-operators | 37 | 11 | 0 |
+| comparison-operators | 40 | 8 | 0 |
 | conditionals | 0 | 9 | 0 |
 | context | 0 | 4 | 0 |
 | descendent-operator | 0 | 17 | 0 |
@@ -484,11 +484,11 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | function-append | 0 | 6 | 0 |
 | function-applications | 0 | 22 | 0 |
 | function-assert | 0 | 8 | 0 |
-| function-average | 8 | 5 | 0 |
+| function-average | 9 | 4 | 0 |
 | function-boolean | 0 | 24 | 0 |
 | function-ceil | 0 | 4 | 0 |
 | function-contains | 0 | 7 | 0 |
-| function-count | 11 | 3 | 0 |
+| function-count | 13 | 1 | 0 |
 | function-decodeUrl | 0 | 3 | 0 |
 | function-decodeUrlComponent | 0 | 3 | 0 |
 | function-distinct | 0 | 8 | 0 |
@@ -508,7 +508,7 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | function-length | 0 | 17 | 0 |
 | function-lookup | 0 | 4 | 0 |
 | function-lowercase | 0 | 2 | 0 |
-| function-max | 17 | 10 | 0 |
+| function-max | 21 | 6 | 0 |
 | function-merge | 0 | 5 | 0 |
 | function-number | 0 | 34 | 0 |
 | function-pad | 0 | 11 | 0 |
@@ -528,7 +528,7 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | function-substring | 17 | 2 | 0 |
 | function-substringAfter | 0 | 5 | 0 |
 | function-substringBefore | 0 | 5 | 0 |
-| function-sum | 3 | 4 | 0 |
+| function-sum | 4 | 3 | 0 |
 | function-tomillis | 0 | 58 | 0 |
 | function-trim | 0 | 3 | 0 |
 | function-typeOf | 0 | 13 | 0 |
@@ -548,7 +548,7 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | missing-paths | 6 | 0 | 0 |
 | multiple-array-selectors | 0 | 3 | 0 |
 | null | 6 | 1 | 0 |
-| numeric-operators | 2 | 17 | 0 |
+| numeric-operators | 14 | 5 | 0 |
 | object-constructor | 7 | 20 | 0 |
 | parent-operator | 0 | 44 | 0 |
 | parentheses | 8 | 0 | 0 |
