@@ -82,3 +82,11 @@ type BlockNode struct {
 }
 
 func (n *BlockNode) isNode() {}
+
+// AssignmentNode binds Value to Name in the active JSONata lexical block.
+type AssignmentNode struct {
+	Name  string
+	Value Node
+}
+
+func (n *AssignmentNode) isNode() {}

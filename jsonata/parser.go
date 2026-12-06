@@ -25,8 +25,9 @@ func Parse(expr string) (*AST, error) {
 }
 
 type parser struct {
-	s string
-	i int
+	s        string
+	i        int
+	bindings int
 }
 
 // Precedence levels:
@@ -39,7 +40,26 @@ type parser struct {
 // 7. Term (path, literal, parens)
 
 func (p *parser) parseExpression() (Node, error) {
-	return p.parseOr()
+	if err := p.consumeWhitespace(); err != nil {
+		return nil, err
+	}
+	start := p.i
+	left, err := p.parseOr()
+	if err != nil || !p.checkStr(":=") {
+		return left, err
+	}
+	target, ok := left.(*PathNode)
+	if !ok || p.s[start] != '$' || len(target.Steps) != 1 || target.Steps[0].Variable == "" ||
+		target.Steps[0].Variable == "$" || target.Steps[0].Index != nil || target.Steps[0].Filter != nil {
+		return nil, fmt.Errorf("S0212: assignment requires a variable at position %d", p.i)
+	}
+	p.i += 2
+	p.bindings++
+	value, err := p.parseExpression()
+	if err != nil {
+		return nil, err
+	}
+	return &AssignmentNode{Name: target.Steps[0].Variable, Value: value}, nil
 }
 
 func (p *parser) parseOr() (Node, error) {
@@ -280,63 +300,8 @@ func (p *parser) parsePrimary() (Node, bool, error) {
 
 	// Parentheses or Blocks
 	if p.peek() == '(' {
-		p.i++ // consume '('
-
-		if err := p.consumeWhitespace(); err != nil {
-			return nil, false, err
-		}
-
-		if p.peek() == ')' {
-			p.i++ // consume ')'
-			return &BlockNode{Expressions: []Node{}}, true, nil
-		}
-
-		expr, err := p.parseExpression()
-		if err != nil {
-			return nil, false, err
-		}
-
-		if err := p.consumeWhitespace(); err != nil {
-			return nil, false, err
-		}
-
-		if p.peek() == ';' {
-			var exprs []Node
-			exprs = append(exprs, expr)
-
-			for p.peek() == ';' {
-				p.i++ // consume ';'
-				if err := p.consumeWhitespace(); err != nil {
-					return nil, false, err
-				}
-				if p.peek() == ')' {
-					break
-				}
-				nextExpr, err := p.parseExpression()
-				if err != nil {
-					return nil, false, err
-				}
-				exprs = append(exprs, nextExpr)
-				if err := p.consumeWhitespace(); err != nil {
-					return nil, false, err
-				}
-			}
-
-			if p.peek() != ')' {
-				return nil, false, fmt.Errorf("expected )")
-			}
-			p.i++ // consume ')'
-
-			return &BlockNode{Expressions: exprs}, true, nil
-		}
-
-		if p.peek() != ')' {
-			return nil, false, fmt.Errorf("expected )")
-		}
-		p.i++ // consume ')'
-
-		// Single expression in parentheses remains grouping
-		return expr, true, nil
+		expr, err := p.parseBlock()
+		return expr, true, err
 	}
 
 	// Literal: String
@@ -472,6 +437,44 @@ func (p *parser) parsePrimary() (Node, bool, error) {
 	}
 
 	return nil, false, nil
+}
+
+func (p *parser) parseBlock() (Node, error) {
+	p.i++ // consume '('
+	bindings := p.bindings
+	var exprs []Node
+	separator := false
+	for {
+		if err := p.consumeWhitespace(); err != nil {
+			return nil, err
+		}
+		if p.peek() == ')' {
+			p.i++
+			break
+		}
+		expr, err := p.parseExpression()
+		if err != nil {
+			return nil, err
+		}
+		exprs = append(exprs, expr)
+		if err := p.consumeWhitespace(); err != nil {
+			return nil, err
+		}
+		switch p.peek() {
+		case ';':
+			separator = true
+			p.i++
+		case ')':
+		default:
+			return nil, fmt.Errorf("expected ; or ) at position %d", p.i)
+		}
+	}
+	// Keep the AST of plain grouping expressions stable. A group containing
+	// a binding needs a new lexical scope, even with just one expression.
+	if len(exprs) == 1 && !separator && p.bindings == bindings {
+		return exprs[0], nil
+	}
+	return &BlockNode{Expressions: exprs}, nil
 }
 
 func (p *parser) parseTerm() (Node, error) {
@@ -668,18 +671,10 @@ func (p *parser) parsePath() (Node, error) {
 		} else {
 			// Try SubExpr
 			if p.peek() == '(' {
-				p.i++
-				sub, err := p.parseExpression()
+				sub, err := p.parseBlock()
 				if err != nil {
 					return nil, err
 				}
-				if err := p.consumeWhitespace(); err != nil {
-					return nil, err
-				}
-				if p.peek() != ')' {
-					return nil, fmt.Errorf("expected )")
-				}
-				p.i++
 				step = Step{SubExpr: sub}
 				hasStep = true
 			}

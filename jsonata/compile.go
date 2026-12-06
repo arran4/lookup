@@ -29,6 +29,8 @@ func compileNode(node Node) lookup.Runner {
 		return compileComposition(n)
 	case *BlockNode:
 		return compileBlock(n)
+	case *AssignmentNode:
+		return &jsonataAssignmentRunner{name: n.Name, value: compileNode(n.Value)}
 	}
 	return lookup.Error(nil) // Should not happen
 }
