@@ -67,6 +67,9 @@ func runVirtualIndex(scope *Scope, collection IndexedCollection, selector interf
 	}
 	path += "[" + strconv.FormatInt(index, 10) + "]"
 	if index < 0 {
+		if err := ctx.Err(); err != nil {
+			return NewInvalidor(path, err)
+		}
 		sized, ok := collection.(SizedCollection)
 		if !ok {
 			return NewInvalidor(path, ErrCollectionLengthUnknown)

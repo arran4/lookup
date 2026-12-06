@@ -157,3 +157,24 @@ func TestVirtualIndexCancellation(t *testing.T) {
 		}
 	}
 }
+
+type virtualSelectorFunc func(*lookup.Scope) lookup.Pathor
+
+func (f virtualSelectorFunc) Run(scope *lookup.Scope) lookup.Pathor { return f(scope) }
+
+func TestVirtualIndexCancellationBeforeLength(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	lines := &lazyLines{}
+	root := lookup.Reflect(lines)
+	selector := virtualSelectorFunc(func(*lookup.Scope) lookup.Pathor {
+		cancel()
+		return lookup.Reflect(-1)
+	})
+	runner := lookup.WithExecutionContext(ctx, lookup.Index(selector))
+	got := runner.Run(lookup.NewScope(nil, root))
+	invalid, ok := got.(*lookup.Invalidor)
+	if !ok || !errors.Is(invalid, context.Canceled) || lines.counts != 0 || len(lines.requests) != 0 {
+		t.Fatalf("result = %v, length calls = %d, index calls = %v", got, lines.counts, lines.requests)
+	}
+}
