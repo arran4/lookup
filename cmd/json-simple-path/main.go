@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/arran4/lookup/cmd/internal/cli"
+	"github.com/arran4/lookup/internal/cli"
 )
 
 func main() {
