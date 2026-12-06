@@ -40,6 +40,30 @@ go get github.com/arran4/lookup
 | **Invalidor** | Represents an invalid path while still implementing `Pathor`. |
 | **Relator** | Stores relative lookups used by modifiers such as `This`, `Parent` and `Result`. |
 
+### Virtual collection indexing
+
+Implement `lookup.IndexedCollection` on a `Pathor`, on an adapter wrapped by
+`lookup.NewInterfaceor`, or on a value passed to `lookup.Reflect`. An
+`Interface.Get` can also return an indexed collection directly. For example,
+`lookup.QuerySimplePath(projection, "stdout.normalized[-1]")` can load the last
+line from indexed storage and return it as a typed value without materializing
+the stream. Return a `Pathor` from `IndexAt` to preserve custom item navigation.
+
+`Index` accepts integer selectors or decimal strings for virtual collections,
+including selectors computed by a runner. Non-negative indices require one
+`IndexAt` call. Negative indices require an exact length from the optional
+`lookup.SizedCollection` capability. An unavailable length returns
+`lookup.ErrCollectionLengthUnknown`. Return `lookup.ErrIndexOutOfRange`
+from the provider for missing indices and use `errors.Is` on the resulting
+`*lookup.Invalidor` to distinguish provider errors from bounds errors.
+
+Wrap a query runner with `lookup.WithExecutionContext(ctx, runner)` to pass
+cancellation to providers. The default is `context.Background()`. Concurrent
+calls can reach the same provider concurrently. The provider owns
+synchronization, snapshots, replayability of future streams, and cache policy.
+Indexing requires repeatable random access to the provider's logical view.
+Range and streaming capabilities are tracked separately in [#116](https://github.com/arran4/lookup/issues/116).
+
 ## JSONata Support
 
 `lookup` includes a parsing engine for [JSONata](https://jsonata.org/), a lightweight query and transformation language.
