@@ -49,7 +49,8 @@ type Step struct {
 	Quoted       bool              // field name was quoted
 	Variable     string            // variable name (without $)
 	Index        *int              // optional index
-	Filter       *Predicate        // optional filter
+	Filter       *Predicate        // legacy filter for manually constructed ASTs
+	Selector     Node              // computed selector expression
 	SubExpr      Node              // Parenthesized sub-expression in path
 	FunctionCall *FunctionCallNode // Function call as a step
 }

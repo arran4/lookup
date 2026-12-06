@@ -101,43 +101,44 @@ func compilePath(n *PathNode) lookup.Runner {
 	return compileSteps(nil, n.Steps, false)
 }
 
+func selectorOptions(step Step, opts []lookup.Runner) []lookup.Runner {
+	if step.Index != nil {
+		opts = append(opts, jsonataIndexRunner{index: *step.Index})
+	}
+	if step.Filter != nil {
+		var field lookup.Runner = lookup.This()
+		if step.Filter.Field != "$" {
+			field = &jsonataMapRunner{stepRunner: lookup.This(step.Filter.Field), name: step.Filter.Field}
+		}
+		predicate := &jsonataBinaryRunner{operator: step.Filter.Operator, left: field, right: lookup.Constant(step.Filter.Value)}
+		opts = append(opts, &jsonataFilterRunner{predicate: predicate})
+	}
+
+	if step.Selector != nil {
+		opts = append(opts, &jsonataFilterRunner{predicate: compileNode(step.Selector)})
+	}
+	return opts
+}
+
 func compileSteps(r lookup.Runner, steps []Step, isComposition bool) lookup.Runner {
-	for _, step := range steps {
-		// Prepare opts (Filters and Indices)
-		opts := []lookup.Runner{}
-		if step.Index != nil {
-			opts = append(opts, &jsonataSingletonRunner{inner: lookup.Index(*step.Index)})
-		}
-		if step.Filter != nil {
-			var field lookup.Runner = lookup.This()
-			if step.Filter.Field != "$" {
-				field = &jsonataMapRunner{stepRunner: lookup.This(step.Filter.Field), name: step.Filter.Field}
+	for i := 0; i < len(steps); i++ {
+		step := steps[i]
+		opts := selectorOptions(step, nil)
+		// Adjacent selectors apply to the result of the same path step for
+		// each source item, before merging that step's output across items.
+		for i+1 < len(steps) {
+			next := steps[i+1]
+			if next.Name != "" || next.Variable != "" || next.SubExpr != nil || next.FunctionCall != nil || next.Quoted {
+				break
 			}
-			predicate := &jsonataBinaryRunner{operator: step.Filter.Operator, left: field, right: lookup.Constant(step.Filter.Value)}
-			opts = append(opts, &jsonataFilterRunner{predicate: predicate})
+			opts = selectorOptions(next, opts)
+			i++
 		}
-
-		// Helper to apply opts
 		applyOpts := func(base lookup.Runner) lookup.Runner {
-			if len(opts) == 0 {
-				return base
+			for _, opt := range opts {
+				base = &jsonataChain{first: base, second: opt}
 			}
-			// Use Find("", opts...) which chains runners on the result of base.
-			// But base needs to be linked.
-			// If base is This("name"), Find("", opts) works on that result.
-			// But here we return a Runner.
-
-			// We can chain base + Find("", opts...).
-			if isComposition {
-				return &jsonataCompositionChain{
-					first:  base,
-					second: lookup.Find("", opts...),
-				}
-			}
-			return &jsonataChain{
-				first:  base,
-				second: lookup.Find("", opts...),
-			}
+			return base
 		}
 
 		if step.FunctionCall != nil {
@@ -215,17 +216,13 @@ func compileSteps(r lookup.Runner, steps []Step, isComposition bool) lookup.Runn
 
 		} else {
 			if step.Name == "" {
-				if r == nil {
-					r = lookup.Find("", opts...)
-				} else {
-					if isComposition {
-						r = &jsonataCompositionChain{first: r, second: lookup.Find("", opts...)}
-					} else {
-						r = &jsonataChain{first: r, second: lookup.Find("", opts...)}
-					}
+				base := r
+				if base == nil {
+					base = currentRunner{}
 				}
+				r = applyOpts(base)
 			} else {
-				stepRunner := lookup.This(step.Name).Find("", opts...)
+				stepRunner := applyOpts(lookup.This(step.Name))
 
 				mapRunner := &jsonataMapRunner{
 					stepRunner: stepRunner,

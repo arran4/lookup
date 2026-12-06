@@ -475,13 +475,13 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 
 | Feature Group | Passed | Failed | Unsupported |
 |---|---|---|---|
-| array-constructor | 15 | 11 | 0 |
+| array-constructor | 16 | 10 | 0 |
 | blocks | 5 | 2 | 0 |
 | boolean-expresssions | 25 | 6 | 0 |
 | closures | 0 | 2 | 0 |
 | comments | 3 | 0 | 1 |
 | comparison-operators | 40 | 8 | 0 |
-| conditionals | 3 | 6 | 0 |
+| conditionals | 6 | 3 | 0 |
 | context | 4 | 0 | 0 |
 | descendent-operator | 0 | 17 | 0 |
 | encoding | 0 | 4 | 0 |
@@ -515,7 +515,7 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | function-keys | 0 | 7 | 0 |
 | function-length | 0 | 17 | 0 |
 | function-lookup | 0 | 4 | 0 |
-| function-lowercase | 0 | 2 | 0 |
+| function-lowercase | 2 | 0 | 0 |
 | function-max | 23 | 4 | 0 |
 | function-merge | 0 | 5 | 0 |
 | function-number | 25 | 9 | 0 |
@@ -548,13 +548,13 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | hof-reduce | 0 | 11 | 0 |
 | hof-single | 0 | 11 | 0 |
 | hof-zip-map | 0 | 4 | 0 |
-| inclusion-operator | 7 | 2 | 0 |
+| inclusion-operator | 9 | 0 | 0 |
 | joins | 0 | 43 | 0 |
 | lambdas | 0 | 13 | 0 |
 | literals | 13 | 11 | 0 |
 | matchers | 0 | 2 | 0 |
 | missing-paths | 6 | 0 | 0 |
-| multiple-array-selectors | 0 | 3 | 0 |
+| multiple-array-selectors | 3 | 0 | 0 |
 | null | 6 | 1 | 0 |
 | numeric-operators | 14 | 5 | 0 |
 | object-constructor | 7 | 20 | 0 |
@@ -562,16 +562,16 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | parentheses | 8 | 0 | 0 |
 | partial-application | 0 | 5 | 0 |
 | performance | 0 | 2 | 0 |
-| predicates | 3 | 1 | 0 |
+| predicates | 4 | 0 | 0 |
 | quoted-selectors | 2 | 6 | 0 |
-| range-operator | 6 | 19 | 0 |
+| range-operator | 7 | 18 | 0 |
 | regex | 0 | 39 | 0 |
-| simple-array-selectors | 17 | 6 | 0 |
+| simple-array-selectors | 21 | 2 | 0 |
 | sorting | 0 | 21 | 0 |
 | string-concat | 12 | 0 | 0 |
 | tail-recursion | 0 | 10 | 0 |
 | token-conversion | 0 | 4 | 0 |
-| transform | 63 | 41 | 0 |
+| transform | 73 | 31 | 0 |
 | transforms | 0 | 15 | 0 |
 | variables | 13 | 0 | 0 |
 | wildcards | 0 | 10 | 0 |

@@ -77,21 +77,24 @@ func (*stringFunc) Call(args ...interface{}) (interface{}, error) {
 	return string(encoded), err
 }
 
-type uppercaseFunc struct{}
+type caseFunc struct {
+	name    string
+	convert func(string) string
+}
 
-func (*uppercaseFunc) usesContext(explicit int) bool { return explicit == 0 }
+func (*caseFunc) usesContext(explicit int) bool { return explicit == 0 }
 
-func (*uppercaseFunc) Call(args ...interface{}) (interface{}, error) {
+func (f *caseFunc) Call(args ...interface{}) (interface{}, error) {
 	if len(args) != 1 {
-		return nil, fmt.Errorf("T0410: $uppercase requires one argument")
+		return nil, fmt.Errorf("T0410: %s requires one argument", f.name)
 	}
 	switch v := args[0].(type) {
 	case Undefined:
 		return v, nil
 	case string:
-		return strings.ToUpper(v), nil
+		return f.convert(v), nil
 	default:
-		return nil, fmt.Errorf("T0410: Argument 1 of function $uppercase must be a string")
+		return nil, fmt.Errorf("T0410: Argument 1 of function %s must be a string", f.name)
 	}
 }
 

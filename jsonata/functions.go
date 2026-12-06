@@ -2,6 +2,7 @@ package jsonata
 
 import (
 	"fmt"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/arran4/go-evaluator"
@@ -12,7 +13,8 @@ func GetStandardFunctions() map[string]evaluator.Function {
 	return map[string]evaluator.Function{
 		"$number":          &numberFunc{},
 		"$string":          &stringFunc{},
-		"$uppercase":       &uppercaseFunc{},
+		"$uppercase":       &caseFunc{name: "$uppercase", convert: strings.ToUpper},
+		"$lowercase":       &caseFunc{name: "$lowercase", convert: strings.ToLower},
 		"$substringBefore": &substringBeforeFunc{},
 		"$substring":       &substringFunc{},
 		"$sum":             &sumFunc{},
