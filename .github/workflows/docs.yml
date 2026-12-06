@@ -1,0 +1,58 @@
+name: Documentation
+
+on:
+  pull_request:
+    branches: [main]
+    paths: [docs/**, .gitmodules, .github/workflows/docs.yml]
+  push:
+    branches: [main]
+    paths: [docs/**, .gitmodules, .github/workflows/docs.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Check runnable examples
+        run: go test ./... -run '^(Example|Test.*Example)'
+      - name: Install Hugo
+        env:
+          HUGO_ARCHIVE: hugo_extended_0.171.1_linux-amd64.tar.gz
+        run: |
+          curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v0.171.1/$HUGO_ARCHIVE" -o "$RUNNER_TEMP/$HUGO_ARCHIVE"
+          echo "fafdf1a78bb49fcf477407e11cb5a4e746cb819aeb870e80253b9e3a6be3537f  $RUNNER_TEMP/$HUGO_ARCHIVE" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/$HUGO_ARCHIVE" -C "$RUNNER_TEMP" hugo
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Build documentation
+        run: hugo --source docs --destination "$RUNNER_TEMP/lookup-docs" --panicOnWarning --noBuildLock
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/lookup-docs
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: lookup-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
