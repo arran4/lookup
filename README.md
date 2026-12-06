@@ -481,7 +481,7 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | closures | 0 | 2 | 0 |
 | comments | 3 | 0 | 1 |
 | comparison-operators | 40 | 8 | 0 |
-| conditionals | 0 | 9 | 0 |
+| conditionals | 3 | 6 | 0 |
 | context | 0 | 4 | 0 |
 | descendent-operator | 0 | 17 | 0 |
 | encoding | 0 | 4 | 0 |
@@ -503,7 +503,7 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | function-each | 0 | 3 | 0 |
 | function-encodeUrl | 0 | 3 | 0 |
 | function-encodeUrlComponent | 0 | 3 | 0 |
-| function-error | 0 | 11 | 0 |
+| function-error | 3 | 8 | 0 |
 | function-eval | 0 | 12 | 0 |
 | function-exists | 0 | 25 | 0 |
 | function-floor | 0 | 4 | 0 |
