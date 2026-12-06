@@ -46,6 +46,7 @@ func (n *FunctionCallNode) isNode() {}
 // Step describes a navigation step in the query.
 type Step struct {
 	Name         string            // field name
+	Quoted       bool              // field name was quoted
 	Variable     string            // variable name (without $)
 	Index        *int              // optional index
 	Filter       *Predicate        // optional filter

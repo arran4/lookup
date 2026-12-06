@@ -141,17 +141,15 @@ func compileSteps(r lookup.Runner, steps []Step, isComposition bool) lookup.Runn
 		}
 
 		if step.FunctionCall != nil {
-			// Function Call Step
-			funcRunner := compileFunctionCall(step.FunctionCall)
-			stepRunner := applyOpts(funcRunner)
-
+			stepRunner := applyOpts(compileFunctionCall(step.FunctionCall))
 			if r == nil {
 				r = stepRunner
 			} else {
+				mapRunner := &jsonataMapRunner{stepRunner: stepRunner}
 				if isComposition {
-					r = &jsonataCompositionChain{first: r, second: stepRunner}
+					r = &jsonataCompositionChain{first: r, second: mapRunner}
 				} else {
-					r = &jsonataChain{first: r, second: stepRunner}
+					r = &jsonataChain{first: r, second: mapRunner}
 				}
 			}
 
@@ -198,27 +196,16 @@ func compileSteps(r lookup.Runner, steps []Step, isComposition bool) lookup.Runn
 				}
 			}
 
-		} else if step.Name == "$" {
-			var chainStep lookup.Runner
-			if isComposition {
-				chainStep = &jsonataCompositionChain{
-					first:  &rootRunner{},
-					second: lookup.Find("", opts...),
-				}
-			} else {
-				chainStep = &jsonataChain{
-					first:  &rootRunner{},
-					second: lookup.Find("", opts...),
-				}
+		} else if !step.Quoted && (step.Name == "$" || step.Name == "$$") {
+			var reference lookup.Runner = currentRunner{}
+			if step.Name == "$$" {
+				reference = rootRunner{}
 			}
-			mapRunner := &jsonataMapRunner{
-				stepRunner: chainStep,
-				name:       "$",
-			}
-
+			stepRunner := applyOpts(reference)
 			if r == nil {
-				r = mapRunner
+				r = stepRunner
 			} else {
+				mapRunner := &jsonataMapRunner{stepRunner: stepRunner}
 				if isComposition {
 					r = &jsonataCompositionChain{first: r, second: mapRunner}
 				} else {

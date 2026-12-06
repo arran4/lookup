@@ -683,15 +683,22 @@ func (p *parser) parsePath() (Node, error) {
 				}
 				p.i++ // consume ')'
 				step = Step{FunctionCall: &FunctionCallNode{Name: ident, Args: args}}
-			} else if len(ident) > 1 && ident[0] == '$' {
+			} else if len(ident) > 1 && ident[0] == '$' && ident != "$$" {
 				step = Step{Variable: ident[1:]}
 			} else {
 				step = Step{Name: ident}
 			}
 			hasStep = true
 		} else {
-			// Try SubExpr
-			if p.peek() == '(' {
+			switch p.peek() {
+			case '"':
+				field, err := p.parseValue()
+				if err != nil {
+					return nil, err
+				}
+				step = Step{Name: field, Quoted: true}
+				hasStep = true
+			case '(':
 				sub, err := p.parseBlock()
 				if err != nil {
 					return nil, err

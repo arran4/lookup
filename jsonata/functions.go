@@ -10,12 +10,16 @@ import (
 
 func GetStandardFunctions() map[string]evaluator.Function {
 	return map[string]evaluator.Function{
-		"$substring": &substringFunc{},
-		"$sum":       &sumFunc{},
-		"$count":     &countFunc{},
-		"$max":       &maxFunc{},
-		"$min":       &minFunc{},
-		"$average":   &averageFunc{},
+		"$number":          &numberFunc{},
+		"$string":          &stringFunc{},
+		"$uppercase":       &uppercaseFunc{},
+		"$substringBefore": &substringBeforeFunc{},
+		"$substring":       &substringFunc{},
+		"$sum":             &sumFunc{},
+		"$count":           &countFunc{},
+		"$max":             &maxFunc{},
+		"$min":             &minFunc{},
+		"$average":         &averageFunc{},
 	}
 }
 
