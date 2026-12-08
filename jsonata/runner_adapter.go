@@ -1,6 +1,7 @@
 package jsonata
 
 import (
+	"encoding/json"
 	"github.com/arran4/lookup"
 )
 
@@ -55,6 +56,15 @@ func (r *jsonataBinaryRunner) Run(scope *lookup.Scope) lookup.Pathor {
 		if lUndef || rUndef {
 			return lookup.Reflect(Undefined{})
 		}
+		left, err := arithmeticOperand(lRaw)
+		if err != nil {
+			return lookup.NewInvalidor(scope.Path(), err)
+		}
+		right, err := arithmeticOperand(rRaw)
+		if err != nil {
+			return lookup.NewInvalidor(scope.Path(), err)
+		}
+		lRaw, rRaw = left, right
 		switch r.operator {
 		case "+":
 			return lookup.Add(lookup.Constant(lRaw), lookup.Constant(rRaw)).Run(scope)
@@ -92,6 +102,15 @@ func (r *jsonataBinaryRunner) Run(scope *lookup.Scope) lookup.Pathor {
 	}
 
 	return lookup.NewInvalidor("", lookup.ErrEvalFail)
+}
+
+// JSON input decoded with UseNumber carries its number lexemes as json.Number.
+// Convert at the arithmetic boundary so bindings retain the input value.
+func arithmeticOperand(value interface{}) (interface{}, error) {
+	if n, ok := value.(json.Number); ok {
+		return n.Float64()
+	}
+	return value, nil
 }
 
 // jsonataSequenceRunner wraps a generic sequence (like range) and ensures its output is a JSONata Sequence.
