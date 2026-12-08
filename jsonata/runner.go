@@ -14,7 +14,9 @@ type jsonataRunner struct {
 }
 
 func (r *jsonataRunner) Run(scope *lookup.Scope) lookup.Pathor {
-	res := r.inner.Run(lexicalScope(scope))
+	execution := lexicalScope(scope)
+	execution.Parent = nil
+	res := r.inner.Run(execution)
 
 	if inv, ok := res.(*lookup.Invalidor); ok {
 		if IsUndefinedError(inv) {
@@ -40,14 +42,23 @@ func (r *jsonataRunner) Run(scope *lookup.Scope) lookup.Pathor {
 	return lookup.Reflect(mat)
 }
 
+type currentRunner struct{}
+
+func (currentRunner) Run(scope *lookup.Scope) lookup.Pathor {
+	if isNilOrNilPointer(scope.Current) {
+		return lookup.Reflect(Undefined{})
+	}
+	return scope.Current
+}
+
 type rootRunner struct{}
 
-func (r *rootRunner) Run(scope *lookup.Scope) lookup.Pathor {
+func (rootRunner) Run(scope *lookup.Scope) lookup.Pathor {
 	s := scope
 	for s.Parent != nil {
 		s = s.Parent
 	}
-	return s.Current
+	return currentRunner{}.Run(s)
 }
 
 // jsonataMapRunner executes a step on each item of the input if it's a sequence,
@@ -89,7 +100,7 @@ func (r *jsonataMapRunner) Run(scope *lookup.Scope) lookup.Pathor {
 		// Traverse nested input arrays here: generic lookup mapping aggregates
 		// errors and cannot reliably distinguish missing fields from failures.
 		var res lookup.Pathor
-		if r.name != "" && r.name != "$" && itemPathor.IsSlice() {
+		if r.name != "" && itemPathor.IsSlice() {
 			res = r.Run(subScope)
 		} else {
 			res = r.stepRunner.Run(subScope)
@@ -216,13 +227,20 @@ func (r *jsonataFunctionRunner) Run(scope *lookup.Scope) lookup.Pathor {
 		return lookup.NewInvalidor("", fmt.Errorf("function %s not implemented", r.Name))
 	}
 
-	args := make([]interface{}, len(r.Args))
-	for i, arg := range r.Args {
+	args := make([]interface{}, 0, len(r.Args)+1)
+	if implicit, ok := fn.(contextArgument); ok && implicit.usesContext(len(r.Args)) {
+		raw, inv := jsonataResult(scope.Current)
+		if inv != nil {
+			return inv
+		}
+		args = append(args, Materialize(raw))
+	}
+	for _, arg := range r.Args {
 		raw, inv := jsonataResult(arg.Run(scope))
 		if inv != nil {
 			return inv
 		}
-		args[i] = Materialize(raw)
+		args = append(args, Materialize(raw))
 	}
 
 	res, err := fn.Call(args...)
