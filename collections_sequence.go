@@ -1,9 +1,15 @@
 package lookup
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 )
+
+const maxSequenceSize = 100000
+
+// ErrSequenceTooLarge indicates that an inclusive Sequence exceeded its size limit.
+var ErrSequenceTooLarge = errors.New("sequence too large")
 
 type sequenceFunc struct {
 	start Runner
@@ -31,10 +37,13 @@ func (s *sequenceFunc) Run(scope *Scope) Pathor {
 		return &Reflector{path: scope.Path(), v: reflect.ValueOf([]interface{}{})}
 	}
 
-	size := endVal - startVal + 1
-	if size > 100000 {
-		return NewInvalidor(scope.Path(), fmt.Errorf("sequence too large: %d > 100000", size))
+	// After ordering the endpoints, unsigned subtraction represents their
+	// exact distance even when it cannot fit in an int.
+	distance := uint(endVal) - uint(startVal)
+	if distance >= maxSequenceSize {
+		return NewInvalidor(scope.Path(), fmt.Errorf("%w: maximum size is %d", ErrSequenceTooLarge, maxSequenceSize))
 	}
+	size := int(distance) + 1
 
 	result := make([]interface{}, size)
 	for i := 0; i < size; i++ {

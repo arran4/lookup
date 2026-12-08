@@ -176,7 +176,7 @@ func arrayOrSlicePath(prefix string, path interface{}, v reflect.Value) Pathor {
 			}
 		}
 	default:
-		pathI, err := interfaceToInt(path)
+		pathI, err := checkedIndexInt(path)
 		if err != nil {
 			p := prefix + "[" + strconv.Quote(pathS) + "]"
 			return &Invalidor{

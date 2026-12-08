@@ -175,7 +175,7 @@ func iIsZero(i interface{}) bool {
 		return v == 0
 	}
 	// Add other types if needed or use interfaceToInt
-	val, err := interfaceToInt(i)
+	val, err := checkedIndexInt(i)
 	return err == nil && val == 0
 }
 
@@ -185,7 +185,7 @@ func evaluateType(scope *Scope, pathor Pathor, i interface{}) Pathor {
 	}
 	switch reflect.TypeOf(i).Kind() {
 	case reflect.Float32, reflect.Float64, reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64, reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-		ip, err := interfaceToInt(i)
+		ip, err := checkedIndexInt(i)
 		if err != nil {
 			return NewInvalidor(ExtractPath(pathor), err)
 		}
@@ -561,14 +561,36 @@ func evalIndex(scope *Scope, val interface{}, def int) (int, error) {
 	case Pathor:
 		return evalIndex(scope, v.Raw(), def)
 	case string:
-		i, err := strconv.ParseInt(v, 10, 64)
+		i, err := strconv.Atoi(v)
 		if err != nil {
-			return 0, err
+			return 0, fmt.Errorf("%w: %w", ErrIndexValueNotValid, err)
 		}
-		return int(i), nil
+		return i, nil
 	default:
-		if i, err := interfaceToInt(v); err == nil {
-			return i, nil
+		return checkedIndexInt(v)
+	}
+}
+
+// checkedIndexInt keeps the existing truncation toward zero for finite floats
+// while rejecting values outside the native int domain.
+func checkedIndexInt(value interface{}) (int, error) {
+	v := reflect.ValueOf(value)
+	switch v.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		n := v.Int()
+		if n >= math.MinInt && n <= math.MaxInt {
+			return int(n), nil
+		}
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
+		n := v.Uint()
+		if n <= math.MaxInt {
+			return int(n), nil
+		}
+	case reflect.Float32, reflect.Float64:
+		n := math.Trunc(v.Float())
+		limit := math.Ldexp(1, strconv.IntSize-1)
+		if n >= -limit && n < limit {
+			return int(n), nil
 		}
 	}
 	return 0, ErrIndexValueNotValid
