@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/arran4/lookup/cmd/internal/cli"
+	"github.com/arran4/lookup/internal/cli"
 )
 
 const exampleJSON = `{"name":"foo","spec":{"replicas":3},"metadata":{"name":"prod-service"}}`

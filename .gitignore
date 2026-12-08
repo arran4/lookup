@@ -17,6 +17,7 @@ coverage.txt
 /.idea/
 temp_jsonata/
 *.txt
+!/cmd/a4lookup/templates/*_usage.txt
 
 # Go workspace file
 go.work

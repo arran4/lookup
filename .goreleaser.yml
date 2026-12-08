@@ -1,6 +1,25 @@
 version: 2
 project_name: lookup
 builds:
+- id: a4lookup
+  main: ./cmd/a4lookup
+  binary: a4lookup
+  env:
+  - CGO_ENABLED=0
+  goos:
+  - linux
+  - darwin
+  - windows
+  - android
+  goarch:
+  - amd64
+  - arm64
+  - '386'
+  ignore:
+  - goos: android
+    goarch: amd64
+  - goos: android
+    goarch: '386'
 - id: json-simple-path
   main: ./cmd/json-simple-path
   binary: json-simple-path
@@ -78,6 +97,16 @@ builds:
   - goos: android
     goarch: '386'
 archives:
+- id: a4lookup
+  ids:
+  - a4lookup
+  name_template: '{{ .ProjectName }}_{{ .Version }}_a4lookup_{{ .Os }}_{{ .Arch }}'
+  format_overrides:
+  - goos: windows
+    formats:
+    - zip
+  files:
+  - man/a4lookup*.1
 - id: json
   ids:
   - json-simple-path
@@ -114,7 +143,7 @@ nfpms:
 - vendor: Ubels Software Development
   homepage: https://github.com/arran4/lookup
   maintainer: Arran Ubels <arran@ubels.com.au>
-  description: Command-line tool to query JSON and YAML files using lookup paths
+  description: Command-line tools to query JSON and YAML with SimplePath or JSONata
   license: BSD-3-Clause
   formats:
   - apk

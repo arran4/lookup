@@ -582,6 +582,12 @@ jobs:
           echo "Verifying termux.deb packages..."
           ls -l dist/*.termux.deb > /dev/null
 
+          echo "Verifying a4lookup artifacts (linux amd64)"
+          tar -tvf dist/lookup_*_a4lookup_linux_amd64.tar.gz | grep -E " a4lookup$" > /dev/null
+          tar -tvf dist/lookup_*_a4lookup_linux_amd64.tar.gz | grep "man/a4lookup-jsonata.1" > /dev/null
+          dpkg-deb -c dist/lookup_*_linux_amd64.deb | grep -E "usr/bin/a4lookup$" > /dev/null
+          dpkg-deb -c dist/lookup_*_linux_amd64.deb | grep "usr/share/man/man1/a4lookup.1" > /dev/null
+
           echo "Verifying contents inside an archive (json-simple-path linux amd64)"
           tar -tvf dist/lookup_*_json_linux_amd64.tar.gz | grep -E " json-simple-path$" > /dev/null
           tar -tvf dist/lookup_*_json_linux_amd64.tar.gz | grep -E " json-simpe-path$" > /dev/null
