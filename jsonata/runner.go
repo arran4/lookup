@@ -2,6 +2,7 @@ package jsonata
 
 import (
 	"fmt"
+	"maps"
 	"reflect"
 
 	"github.com/arran4/go-evaluator"
@@ -13,7 +14,7 @@ type jsonataRunner struct {
 }
 
 func (r *jsonataRunner) Run(scope *lookup.Scope) lookup.Pathor {
-	res := r.inner.Run(scope)
+	res := r.inner.Run(lexicalScope(scope))
 
 	if inv, ok := res.(*lookup.Invalidor); ok {
 		if IsUndefinedError(inv) {
@@ -377,6 +378,44 @@ func (r *jsonataVariableRunner) Run(scope *lookup.Scope) lookup.Pathor {
 	return lookup.Reflect(val)
 }
 
+// lexicalScope snapshots the visible bindings for this frame. Functions are
+// shared read-only with the caller. Path position and scope ancestry are kept.
+func lexicalScope(scope *lookup.Scope) *lookup.Scope {
+	if scope == nil {
+		scope = lookup.NewScope(nil, nil)
+	}
+	child := scope.Copy()
+	ctx := &evaluator.Context{}
+	if child.Context != nil {
+		*ctx = *child.Context
+		ctx.Variables = maps.Clone(ctx.Variables)
+	}
+	if ctx.Variables == nil {
+		ctx.Variables = make(map[string]interface{})
+	}
+	child.Context = ctx
+	return child
+}
+
+type jsonataAssignmentRunner struct {
+	name  string
+	value lookup.Runner
+}
+
+func (r *jsonataAssignmentRunner) Run(scope *lookup.Scope) lookup.Pathor {
+	value := r.value.Run(scope)
+	if inv, ok := value.(*lookup.Invalidor); ok {
+		if !IsUndefinedError(inv) && !isJSONataFieldNoMatch(inv) {
+			return inv
+		}
+		value = lookup.Reflect(Undefined{})
+	} else if value == nil {
+		value = lookup.Reflect(Undefined{})
+	}
+	scope.Context.Variables[r.name] = value.Raw()
+	return value
+}
+
 type jsonataBlockRunner struct {
 	exprs []lookup.Runner
 }
@@ -386,6 +425,7 @@ func (r *jsonataBlockRunner) Run(scope *lookup.Scope) lookup.Pathor {
 		return lookup.Reflect(Undefined{})
 	}
 
+	scope = lexicalScope(scope)
 	var lastRes lookup.Pathor
 	for _, expr := range r.exprs {
 		res := expr.Run(scope)

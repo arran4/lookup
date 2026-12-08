@@ -88,6 +88,14 @@ result := q.Run(&lookup.Scope{
 fmt.Println(result.Raw())
 ```
 
+### Local variables
+
+Use `:=` inside a parenthesized expression to bind a value and reuse it later
+in that block. For example, `($total := Price * Quantity; {"total": $total})`
+computes the total once. A nested block inherits its enclosing bindings and
+can shadow them, including by assigning an undefined result. Bindings supplied
+through `evaluator.Context` are read-only inputs to each query execution.
+
 ### Custom Functions
 
 You can extend JSONata by registering custom functions. This leverages `github.com/arran4/go-evaluator`'s `Function` interface.
@@ -173,7 +181,7 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | Feature Group | Passed | Failed | Unsupported |
 |---|---|---|---|
 | array-constructor | 11 | 15 | 0 |
-| blocks | 3 | 4 | 0 |
+| blocks | 5 | 2 | 0 |
 | boolean-expresssions | 25 | 6 | 0 |
 | closures | 0 | 2 | 0 |
 | comments | 3 | 0 | 1 |
@@ -182,7 +190,7 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | context | 0 | 4 | 0 |
 | descendent-operator | 0 | 17 | 0 |
 | encoding | 0 | 4 | 0 |
-| errors | 0 | 27 | 0 |
+| errors | 2 | 25 | 0 |
 | fields | 8 | 0 | 0 |
 | flattening | 13 | 48 | 0 |
 | function-abs | 0 | 4 | 0 |
@@ -270,5 +278,5 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | token-conversion | 0 | 4 | 0 |
 | transform | 35 | 69 | 0 |
 | transforms | 0 | 15 | 0 |
-| variables | 5 | 8 | 0 |
+| variables | 13 | 0 | 0 |
 | wildcards | 0 | 10 | 0 |
