@@ -44,7 +44,7 @@ func (p *parser) parseExpression() (Node, error) {
 		return nil, err
 	}
 	start := p.i
-	left, err := p.parseOr()
+	left, err := p.parseConditional()
 	if err != nil || !p.checkStr(":=") {
 		return left, err
 	}
@@ -60,6 +60,27 @@ func (p *parser) parseExpression() (Node, error) {
 		return nil, err
 	}
 	return &AssignmentNode{Name: target.Steps[0].Variable, Value: value}, nil
+}
+
+func (p *parser) parseConditional() (Node, error) {
+	test, err := p.parseOr()
+	if err != nil || p.peek() != '?' {
+		return test, err
+	}
+	p.i++
+	then, err := p.parseExpression()
+	if err != nil {
+		return nil, err
+	}
+	node := &ConditionalNode{Test: test, Then: then}
+	if p.peek() == ':' && !p.checkStr(":=") {
+		p.i++
+		node.Else, err = p.parseExpression()
+		if err != nil {
+			return nil, err
+		}
+	}
+	return node, nil
 }
 
 func (p *parser) parseOr() (Node, error) {

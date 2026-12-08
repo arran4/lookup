@@ -29,6 +29,12 @@ func compileNode(node Node) lookup.Runner {
 		return compileComposition(n)
 	case *BlockNode:
 		return compileBlock(n)
+	case *ConditionalNode:
+		r := &jsonataConditionalRunner{test: compileNode(n.Test), then: compileNode(n.Then)}
+		if n.Else != nil {
+			r.otherwise = compileNode(n.Else)
+		}
+		return r
 	case *AssignmentNode:
 		return &jsonataAssignmentRunner{name: n.Name, value: compileNode(n.Value)}
 	}

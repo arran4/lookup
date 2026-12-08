@@ -90,3 +90,13 @@ type AssignmentNode struct {
 }
 
 func (n *AssignmentNode) isNode() {}
+
+// ConditionalNode evaluates one branch based on Test's effective Boolean value.
+// An omitted Else branch yields undefined.
+type ConditionalNode struct {
+	Test Node
+	Then Node
+	Else Node
+}
+
+func (n *ConditionalNode) isNode() {}
