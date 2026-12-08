@@ -8,7 +8,7 @@ import (
 // Interface an interface you can implement to avoid using Reflector or to put your own selection logic such as if you
 // were to run this over another data structure.
 type Interface interface {
-	// Find the next component.. Must return an Interface OR another type of Pathor.
+	// Find the next component.. Must return an Interface, a Pathor, or an IndexedCollection.
 	Get(path string) (interface{}, error)
 	// The raw type
 	Raw() interface{}
@@ -28,8 +28,10 @@ func (i *Interfaceor) Find(path string, opts ...Runner) Pathor {
 	cp, _ := i.i.(CustomPath)
 	p := PathBuilder(path, i, cp)
 	var ni Pathor
-	nii, err := i.i.Get(path)
-	if err != nil {
+	_, indexed := i.i.(IndexedCollection)
+	if path == "" && indexed {
+		ni = i
+	} else if nii, err := i.i.Get(path); err != nil {
 		ni = NewInvalidor(p, err)
 	} else {
 		switch nii := nii.(type) {
@@ -40,6 +42,8 @@ func (i *Interfaceor) Find(path string, opts ...Runner) Pathor {
 			}
 		case Pathor:
 			ni = nii
+		case IndexedCollection:
+			ni = &Reflector{path: p, v: reflect.ValueOf(nii)}
 		default:
 			ni = &Invalidor{
 				err:  fmt.Errorf("invalid return type: %s", reflect.TypeOf(nii)),

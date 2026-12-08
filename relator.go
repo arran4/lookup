@@ -98,7 +98,14 @@ func (r *Relator) Run(scope *Scope) Pathor {
 		p = scope.Position
 	}
 	for _, f := range r.finds {
-		p = p.Find(f.path, f.runners...)
+		runners := f.runners
+		if scope.executionContext != nil && len(runners) > 0 {
+			runners = make([]Runner, len(f.runners))
+			for i, runner := range f.runners {
+				runners[i] = WithExecutionContext(scope.executionContext, runner)
+			}
+		}
+		p = p.Find(f.path, runners...)
 	}
 	return p
 }

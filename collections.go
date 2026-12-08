@@ -136,6 +136,12 @@ func Index(i interface{}) *indexFunc {
 }
 
 func (i *indexFunc) Run(scope *Scope) Pathor {
+	if collection, ok := indexedCollection(scope.Position); ok {
+		if i.i == nil {
+			return scope.Position
+		}
+		return runVirtualIndex(scope, collection, i.i)
+	}
 	v := scope.Position.Value()
 	switch v.Kind() {
 	case reflect.Array, reflect.Slice:
