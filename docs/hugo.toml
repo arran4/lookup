@@ -1,0 +1,10 @@
+baseURL = 'https://arran4.github.io/lookup/'
+locale = 'en-us'
+title = 'Lookup'
+theme = 'book'
+enableGitInfo = false
+
+[params]
+BookTheme = 'auto'
+BookSection = 'docs'
+BookToC = true
