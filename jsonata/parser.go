@@ -50,7 +50,7 @@ func (p *parser) parseExpression() (Node, error) {
 	}
 	target, ok := left.(*PathNode)
 	if !ok || p.s[start] != '$' || len(target.Steps) != 1 || target.Steps[0].Variable == "" ||
-		target.Steps[0].Variable == "$" || target.Steps[0].Index != nil || target.Steps[0].Filter != nil {
+		target.Steps[0].Variable == "$" || target.Steps[0].Index != nil || target.Steps[0].Filter != nil || target.Steps[0].Selector != nil {
 		return nil, fmt.Errorf("S0212: assignment requires a variable at position %d", p.i)
 	}
 	p.i += 2
@@ -552,87 +552,32 @@ func (p *parser) parseTerm() (Node, error) {
 }
 
 func (p *parser) parseBrackets(baseStep Step) ([]Step, error) {
-	var steps []Step
-	steps = append(steps, baseStep)
-
+	steps := []Step{baseStep}
 	for p.peek() == '[' {
+		p.i++
+		start := p.i
+		expr, err := p.parseExpression()
+		if err != nil {
+			return nil, err
+		}
+		if p.peek() != ']' {
+			return nil, fmt.Errorf("expected ] at position %d", p.i)
+		}
+
 		var step Step
+		if index, err := strconv.Atoi(strings.TrimSpace(p.s[start:p.i])); err == nil {
+			step.Index = &index
+		} else {
+			step.Selector = expr
+		}
 		p.i++
 		if err := p.consumeWhitespace(); err != nil {
-			return steps, err
-		}
-		if p.peek() == ']' {
-			return steps, fmt.Errorf("empty brackets")
+			return nil, err
 		}
 
-		if isDigit(p.peek()) || p.peek() == '-' {
-			start := p.i
-			if p.peek() == '-' {
-				p.i++
-			}
-			for isDigit(p.peek()) {
-				p.i++
-			}
-			numStr := p.s[start:p.i]
-			if err := p.consumeWhitespace(); err != nil {
-				return steps, err
-			}
-			if p.peek() != ']' {
-				return steps, fmt.Errorf("expected ]")
-			}
-			p.i++
-
-			num, err := strconv.Atoi(numStr)
-			if err != nil {
-				return steps, err
-			}
-			step.Index = &num
-		} else {
-			field, err := p.parseIdent()
-			if err != nil {
-				return steps, err
-			}
-			if err := p.consumeWhitespace(); err != nil {
-				return steps, err
-			}
-
-			var op string
-			switch p.peek() {
-			case '=', '>', '<', '!':
-				op = string(p.peek())
-				p.i++
-				if p.peek() == '=' {
-					op += string(p.peek())
-					p.i++
-				}
-			default:
-				return steps, fmt.Errorf("expected operator")
-			}
-
-			if err := p.consumeWhitespace(); err != nil {
-				return steps, err
-			}
-			val, err := p.parseValue()
-			if err != nil {
-				return steps, err
-			}
-			if err := p.consumeWhitespace(); err != nil {
-				return steps, err
-			}
-			if p.peek() != ']' {
-				return steps, fmt.Errorf("expected ]")
-			}
-			p.i++
-
-			step.Filter = &Predicate{Field: field, Operator: op, Value: val}
-		}
-		if err := p.consumeWhitespace(); err != nil {
-			return steps, err
-		}
-
-		if len(steps) == 1 && steps[0].Index == nil && steps[0].Filter == nil {
+		if len(steps) == 1 && steps[0].Index == nil && steps[0].Filter == nil && steps[0].Selector == nil {
 			steps[0].Index = step.Index
-			steps[0].Filter = step.Filter
+			steps[0].Selector = step.Selector
 		} else {
 			steps = append(steps, step)
 		}

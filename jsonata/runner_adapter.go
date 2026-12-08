@@ -3,6 +3,8 @@ package jsonata
 import (
 	"encoding/json"
 	"github.com/arran4/lookup"
+	"math/big"
+	"reflect"
 )
 
 // materializeRunner wraps a generic lookup runner and ensures that any
@@ -135,28 +137,105 @@ func (r *jsonataFilterRunner) Run(scope *lookup.Scope) lookup.Pathor {
 	if inv != nil {
 		return inv
 	}
-	var items []interface{}
-	switch v := pathResultValue(raw).(type) {
-	case Undefined:
-		return lookup.Reflect(v)
-	case *Sequence:
-		items = v.Values
-	case *Array:
-		items = v.Elements
-	default:
-		items = []interface{}{v}
-	}
+	items := selectorItems(raw)
 	var matches []interface{}
-	for _, item := range items {
-		value, inv := jsonataResult(r.predicate.Run(scope.Nest(lookup.Reflect(item))))
+	for i, item := range items {
+		result := r.predicate.Run(scope.Nest(lookup.Reflect(item)))
+		if inv, ok := result.(*lookup.Invalidor); ok && isJSONataFieldNoMatch(inv) {
+			continue
+		}
+		value, inv := jsonataResult(result)
 		if inv != nil {
 			return inv
 		}
-		if Truthy(value) {
+		if selectorMatches(value, i, len(items)) {
 			matches = append(matches, item)
 		}
 	}
 	return lookup.Reflect(FlattenSequence(matches...))
+}
+
+type jsonataIndexRunner struct{ index int }
+
+func (r jsonataIndexRunner) Run(scope *lookup.Scope) lookup.Pathor {
+	raw, inv := jsonataResult(scope.Position)
+	if inv != nil {
+		return inv
+	}
+	var items reflect.Value
+	switch value := raw.(type) {
+	case Undefined:
+		return lookup.Reflect(value)
+	case *Array:
+		items = reflect.ValueOf(value.Elements)
+	case *Sequence:
+		items = reflect.ValueOf(value.Values)
+	default:
+		items = reflect.ValueOf(value)
+	}
+	index := r.index
+	if items.Kind() != reflect.Array && items.Kind() != reflect.Slice {
+		if index == 0 || index == -1 {
+			return lookup.Reflect(raw)
+		}
+		return lookup.Reflect(Undefined{})
+	}
+	if index < 0 {
+		index += items.Len()
+	}
+	if index < 0 || index >= items.Len() {
+		return lookup.Reflect(Undefined{})
+	}
+	return lookup.Reflect(items.Index(index).Interface())
+}
+
+func selectorItems(raw interface{}) []interface{} {
+	switch value := pathResultValue(raw).(type) {
+	case Undefined:
+		return nil
+	case *Array:
+		return value.Elements
+	case *Sequence:
+		return value.Values
+	default:
+		return []interface{}{value}
+	}
+}
+
+func selectorMatches(value interface{}, index, length int) bool {
+	if number, ok := jsonataNumericValue(value); ok {
+		return selectorIndexMatches(number, index, length)
+	}
+	switch values := pathResultValue(value).(type) {
+	case *Array:
+		return selectorListMatches(values.Elements, index, length)
+	case *Sequence:
+		return selectorListMatches(values.Values, index, length)
+	default:
+		return Truthy(value)
+	}
+}
+
+func selectorListMatches(values []interface{}, index, length int) bool {
+	match := false
+	for _, item := range values {
+		number, ok := jsonataNumericValue(item)
+		if !ok {
+			return Truthy(values)
+		}
+		match = match || selectorIndexMatches(number, index, length)
+	}
+	return match
+}
+
+func selectorIndexMatches(number *big.Rat, index, length int) bool {
+	// The floor of a rational equals index exactly when it falls in the
+	// half-open interval [index, index+1). Negative selectors count from end.
+	n := int64(index)
+	if number.Sign() < 0 {
+		n -= int64(length)
+	}
+	return number.Cmp(big.NewRat(n, 1)) >= 0 && number.Cmp(big.NewRat(n+1, 1)) < 0
 }
 
 // jsonataResult normalizes absent runner results at JSONata boundaries while
