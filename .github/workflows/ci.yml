@@ -342,9 +342,7 @@ jobs:
           go-version-file: go.mod
           cache: true
       - name: errortype
-        uses: fillmore-labs/errortype-action@v1.0.0
-        with:
-          version: v0.0.13
+        uses: fillmore-labs/errortype-action@v1
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
