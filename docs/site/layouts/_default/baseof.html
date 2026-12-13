@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
+  <link rel="stylesheet" href="{{ "style.css" | relURL }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-title" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+      <nav class="header-links" aria-label="External links">
+        <a href="https://pkg.go.dev/github.com/arran4/lookup">pkg.go.dev</a>
+        <a href="https://github.com/arran4/lookup">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Documentation">
+      <nav>
+        <ul>
+          <li><a href="{{ .Site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>Overview</a></li>
+          {{- range .Site.Home.RegularPages.ByWeight }}
+          <li><a href="{{ .RelPermalink }}"{{ if eq $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a></li>
+          {{- end }}
+        </ul>
+      </nav>
+    </aside>
+    <main id="main-content" class="content">
+      {{- block "main" . }}{{ end }}
+      {{- if and (not .IsHome) .TableOfContents (ne .TableOfContents "<nav id=\"TableOfContents\"></nav>") }}
+      <aside class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        {{ .TableOfContents }}
+      </aside>
+      {{- end }}
+    </main>
+  </div>
+  <footer class="site-footer">
+    <p><a href="https://pkg.go.dev/github.com/arran4/lookup">Go API reference</a> &middot; <a href="https://github.com/arran4/lookup">Source on GitHub</a></p>
+  </footer>
+</body>
+</html>

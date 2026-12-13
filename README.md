@@ -2,7 +2,7 @@
 
 `lookup` is a small library that brings dynamic navigation similar to JSONPath or JSONata to native Go structures. It works with structs, maps, arrays, slices and even functions while remaining null safe. The API exposes a few simple primitives that can be composed into complex queries.
 
-The [programmer guides](docs/content/docs/) cover installation, common queries and extension. The [Go package reference](https://pkg.go.dev/github.com/arran4/lookup) documents the API.
+The [programmer guides](https://arran4.github.io/lookup/) ([source](docs/)) cover installation, common queries, JSONata usage, and extension. The [Go package reference](https://pkg.go.dev/github.com/arran4/lookup) documents the API.
 
 ## Why lookup?
 
@@ -128,9 +128,11 @@ ctx.Functions["$greet"] = &GreetFunc{}
 
 ## Quick Start
 
-- [Getting started](docs/content/docs/getting-started.md) runs a first query.
-- [Library guide](docs/content/docs/library.md) covers typed data, errors, adapters and frontends.
-- [Command-line tools](docs/content/docs/cli.md) documents SimplePath from the shell.
+- [Getting started](docs/getting-started.md) runs a first query.
+- [Library guide](docs/library.md) covers typed data, errors, adapters and frontends.
+- [JSONata guide](docs/jsonata.md) covers supported JSONata features, bindings and functions.
+- [Command-line tools](docs/cli.md) documents SimplePath from the shell.
+- [Compatibility](docs/compatibility.md) covers released versions and conformance links.
 - [Runnable Go examples](examples/) cover navigation, collections and custom adapters.
 
 ## Releases
@@ -149,8 +151,8 @@ Please contribute any external libraries that build upon `lookup` here:
 
 Bug reports and pull requests are welcome on GitHub. Feel free to open issues for discussion or ideas.
 
-See [docs/jsonata.md](docs/jsonata.md) for a minimal JSONata parser built on top
-of this package.
+See the [JSONata guide](docs/jsonata.md) for supported JSONata expressions, bindings,
+and functions built on top of this package.
 
 ## License
 
