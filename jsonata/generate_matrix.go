@@ -1,6 +1,6 @@
 package jsonata
 
-// This file is used to generate the JSONata compatibility matrix in the README.
+// This file is used to generate the JSONata compatibility matrix in docs/compatibility.md.
 
 import (
 	"embed"
@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strings"
 )
+
+const compatibilityMatrixPath = "../docs/compatibility.md"
 
 type matrixStats struct {
 	Passed      int

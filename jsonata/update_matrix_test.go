@@ -8,7 +8,7 @@ import (
 
 func TestUpdateCompatibilityMatrix(t *testing.T) {
 	if os.Getenv("UPDATE_MATRIX") != "1" {
-		t.Skip("Set UPDATE_MATRIX=1 to update README.md")
+		t.Skip("Set UPDATE_MATRIX=1 to update " + compatibilityMatrixPath)
 	}
 
 	matrix, err := generateCompatibilityMatrix(testData)
@@ -16,22 +16,22 @@ func TestUpdateCompatibilityMatrix(t *testing.T) {
 		t.Fatalf("Failed to generate compatibility matrix: %v", err)
 	}
 
-	readmeData, err := os.ReadFile("../README.md")
+	matrixDocData, err := os.ReadFile(compatibilityMatrixPath)
 	if err != nil {
-		t.Fatalf("Failed to read README.md: %v", err)
+		t.Fatalf("Failed to read %s: %v", compatibilityMatrixPath, err)
 	}
 
-	readme := string(readmeData)
+	matrixDoc := string(matrixDocData)
 
 	startToken := "| Feature Group | Passed | Failed | Unsupported |"
-	startIndex := strings.Index(readme, startToken)
+	startIndex := strings.Index(matrixDoc, startToken)
 	if startIndex == -1 {
-		t.Fatalf("Could not find start of compatibility matrix in README.md")
+		t.Fatalf("Could not find start of compatibility matrix in %s", compatibilityMatrixPath)
 	}
 
-	endIndex := strings.Index(readme[startIndex:], "\n\n")
+	endIndex := strings.Index(matrixDoc[startIndex:], "\n\n")
 	if endIndex == -1 {
-		endIndex = len(readme)
+		endIndex = len(matrixDoc)
 	} else {
 		endIndex += startIndex
 	}
@@ -39,14 +39,14 @@ func TestUpdateCompatibilityMatrix(t *testing.T) {
 	// Ensure consistent line endings
 	formattedMatrix := strings.TrimSpace(matrix)
 
-	if strings.Contains(readme, "\r\n") {
+	if strings.Contains(matrixDoc, "\r\n") {
 		formattedMatrix = strings.ReplaceAll(formattedMatrix, "\n", "\r\n")
 	}
 
-	newReadme := readme[:startIndex] + formattedMatrix + readme[endIndex:]
+	newMatrixDoc := matrixDoc[:startIndex] + formattedMatrix + matrixDoc[endIndex:]
 
-	err = os.WriteFile("../README.md", []byte(newReadme), 0644)
+	err = os.WriteFile(compatibilityMatrixPath, []byte(newMatrixDoc), 0644)
 	if err != nil {
-		t.Fatalf("Failed to write README.md: %v", err)
+		t.Fatalf("Failed to write %s: %v", compatibilityMatrixPath, err)
 	}
 }
