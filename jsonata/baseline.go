@@ -1124,7 +1124,6 @@ var expectedFailures = map[string]bool{
 	"transform/case048":                       true,
 	"transform/case049":                       true,
 	"transform/case050":                       true,
-	"transform/case056":                       true,
 	"transform/case057":                       true,
 	"transform/case058":                       true,
 	"transform/case059":                       true,

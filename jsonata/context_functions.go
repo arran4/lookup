@@ -38,6 +38,15 @@ func (*numberFunc) Call(args ...interface{}) (interface{}, error) {
 		}
 		return nil, fmt.Errorf("D3030: cannot convert %q to a number", v)
 	default:
+		if n, ok := v.(json.Number); ok {
+			if !isValidJSONNumber(n) {
+				return nil, fmt.Errorf("D3030: cannot convert %q to a number", n)
+			}
+			if f, err := n.Float64(); err != nil || math.IsNaN(f) || math.IsInf(f, 0) {
+				return nil, fmt.Errorf("D3030: cannot convert %q to a number", n)
+			}
+			return n, nil
+		}
 		if _, ok := jsonataNumericValue(v); ok {
 			return v, nil
 		}

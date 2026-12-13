@@ -276,7 +276,7 @@ UPDATE_MATRIX=1 go test ./jsonata -run TestUpdateCompatibilityMatrix
 | string-concat | 12 | 0 | 0 |
 | tail-recursion | 0 | 10 | 0 |
 | token-conversion | 0 | 4 | 0 |
-| transform | 73 | 31 | 0 |
+| transform | 74 | 30 | 0 |
 | transforms | 0 | 15 | 0 |
 | variables | 13 | 0 | 0 |
 | wildcards | 0 | 10 | 0 |
