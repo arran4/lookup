@@ -9,8 +9,10 @@ import (
 )
 
 const (
-	simplePathJSONFixture = `{"name":"foo","spec":{"replicas":3},"metadata":{"name":"prod-service"}}`
-	simplePathYAMLFixture = "name: foo\nspec:\n  replicas: 3\nmetadata:\n  name: prod-service\n"
+	simplePathJSONFixture         = `{"name":"foo","spec":{"replicas":3},"metadata":{"name":"prod-service"}}`
+	simplePathMultiDocJSONFixture = "{\"A\":1,\"B\":2}\n{\"A\":3}\n"
+	simplePathYAMLFixture         = "name: foo\nspec:\n  replicas: 3\nmetadata:\n  name: prod-service\n"
+	simplePathMultiDocYAMLFixture = "---\nname: alpha\nreplicas: 1\n---\nother: beta\n"
 )
 
 func TestRunSimplePath(t *testing.T) {
@@ -45,10 +47,22 @@ func TestRunSimplePath(t *testing.T) {
 			want:  "0:foo\n",
 		},
 		{
+			name:  "json explicit empty delimiter",
+			input: simplePathJSONFixture,
+			opts:  cli.SimplePathOptions{InputFormat: "json", Delimiter: "", RawOut: true, Seen: map[string]bool{"delimiter": true}, Expressions: []string{".name"}, Paths: []string{".spec.replicas"}},
+			want:  "foo3\n",
+		},
+		{
 			name:  "json to yaml output",
 			input: simplePathJSONFixture,
 			opts:  cli.SimplePathOptions{InputFormat: "json", YAMLOut: true, Paths: []string{".spec.replicas"}},
 			want:  "3\n",
+		},
+		{
+			name:  "json non-strict skips missing path across multiple documents",
+			input: simplePathMultiDocJSONFixture,
+			opts:  cli.SimplePathOptions{InputFormat: "json", Paths: []string{"B"}},
+			want:  "2\n",
 		},
 		{
 			name:  "yaml field",
@@ -61,6 +75,12 @@ func TestRunSimplePath(t *testing.T) {
 			input: simplePathYAMLFixture,
 			opts:  cli.SimplePathOptions{InputFormat: "yaml", JSONOut: true, Paths: []string{".metadata.name"}},
 			want:  "\"prod-service\"\n",
+		},
+		{
+			name:  "yaml non-strict skips missing document field",
+			input: simplePathMultiDocYAMLFixture,
+			opts:  cli.SimplePathOptions{InputFormat: "yaml", RawOut: true, Paths: []string{"name"}},
+			want:  "alpha\n",
 		},
 		{
 			name:  "null delimiter across multiple queries",
@@ -130,6 +150,12 @@ func TestRunSimplePathErrors(t *testing.T) {
 			name:    "yaml strict missing path",
 			input:   simplePathYAMLFixture,
 			opts:    cli.SimplePathOptions{InputFormat: "yaml", Strict: true, Paths: []string{".spec.missing"}},
+			wantErr: "evaluation error",
+		},
+		{
+			name:    "yaml strict missing path in second document",
+			input:   simplePathMultiDocYAMLFixture,
+			opts:    cli.SimplePathOptions{InputFormat: "yaml", Strict: true, Paths: []string{"name"}},
 			wantErr: "evaluation error",
 		},
 		{
