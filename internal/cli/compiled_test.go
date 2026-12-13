@@ -55,6 +55,12 @@ func TestCompiledA4Lookup(t *testing.T) {
 		if got.status != 1 || got.stdout != "" || !strings.Contains(got.stderr, "evaluation error") {
 			t.Fatalf("yaml strict error = %#v", got)
 		}
+
+		got = invokeCLI(t, binPath, `{"name":"stdin-doc"}`, "simple-path", "json", "-f", jsonFile, "-f", "-", "-r", "name")
+		want = commandResult{stdout: "a\nstdin-doc\n"}
+		if got != want {
+			t.Fatalf("multi-stream file + stdin = %#v, want %#v", got, want)
+		}
 	})
 
 	t.Run("jsonata files, expr-file, bindings and streams", func(t *testing.T) {

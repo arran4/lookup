@@ -2,12 +2,16 @@ package cli_test
 
 import (
 	"bytes"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/arran4/lookup/internal/cli"
+)
+
+const (
+	jsonataPriceStreamFixture = "{\"price\":12,\"qty\":3}\n{\"price\":5,\"qty\":4}\n"
+	jsonataOrderFixture       = `{"price":10,"qty":2}`
+	jsonataYAMLItemsFixture   = "items:\n  - name: Ada\n  - name: Grace\n"
 )
 
 func TestRunJSONata(t *testing.T) {
@@ -19,7 +23,7 @@ func TestRunJSONata(t *testing.T) {
 	}{
 		{
 			name:  "streamed arithmetic and useNumber",
-			input: "{\"price\":12,\"qty\":3}\n{\"price\":5,\"qty\":4}\n",
+			input: jsonataPriceStreamFixture,
 			opts:  cli.JSONataOptions{Args: []string{"price * qty"}},
 			want:  "36\n20\n",
 		},
@@ -43,7 +47,7 @@ func TestRunJSONata(t *testing.T) {
 		},
 		{
 			name:  "bindings string and json",
-			input: `{"price":10,"qty":2}`,
+			input: jsonataOrderFixture,
 			opts: cli.JSONataOptions{
 				BindStrings: []string{"label=book", "$currency=AUD"},
 				BindJSON:    []string{"tax=1.5"},
@@ -68,8 +72,8 @@ func TestRunJSONata(t *testing.T) {
 			want:  "3\n10\n",
 		},
 		{
-			name:  "yaml input and output",
-			input: "items:\n  - name: Ada\n  - name: Grace\n",
+			name:  "yaml input and raw output",
+			input: jsonataYAMLItemsFixture,
 			opts:  cli.JSONataOptions{InputFormat: "yaml", OutputFormat: "raw", Args: []string{"items[-1].name"}},
 			want:  "Grace\n",
 		},
@@ -101,11 +105,6 @@ func TestRunJSONata(t *testing.T) {
 }
 
 func TestRunJSONataErrors(t *testing.T) {
-	badBindings := filepath.Join(t.TempDir(), "bad.json")
-	if err := os.WriteFile(badBindings, []byte(`{} {}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
 	cases := []struct {
 		name    string
 		input   string
@@ -143,10 +142,16 @@ func TestRunJSONataErrors(t *testing.T) {
 			wantErr: "undefined",
 		},
 		{
-			name:    "trailing bindings json",
+			name:    "missing expression file",
 			input:   "{}",
-			opts:    cli.JSONataOptions{BindingsFile: badBindings, Args: []string{"$"}},
-			wantErr: "exactly one JSON object",
+			opts:    cli.JSONataOptions{ExprFiles: []string{"/nonexistent/query.jsonata"}},
+			wantErr: "read expression file",
+		},
+		{
+			name:    "missing bindings file",
+			input:   "{}",
+			opts:    cli.JSONataOptions{BindingsFile: "/nonexistent/bindings.json", Args: []string{"$"}},
+			wantErr: "open bindings",
 		},
 		{
 			name:    "invalid bind flag",
