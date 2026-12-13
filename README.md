@@ -174,8 +174,8 @@ Open an issue on GitHub if you have questions or run into problems.
 ## JSONata Feature Compatibility Matrix
 
 Lookup tracks strict JSONata upstream conformance against the pinned test suite
-in `jsonata/testdata/test-suite` (`449` passed, `1170` expected failures, `1`
-unsupported on the current default branch).
+in `jsonata/testdata/test-suite` (`comments/case003` is excluded as unsupported
+due to unimplemented function-definition/recursion dependencies).
 
 See the generated per-group compatibility matrix on the
 [documentation website](https://arran4.github.io/lookup/compatibility/) or in
