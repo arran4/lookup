@@ -1,0 +1,25 @@
+{{- $dest := .Destination -}}
+{{- $isExternal := or (hasPrefix $dest "http://") (hasPrefix $dest "https://") (hasPrefix $dest "mailto:") -}}
+{{- if or $isExternal (hasPrefix $dest "#") -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- else -}}
+  {{- $parts := split $dest "#" -}}
+  {{- $rawPath := index $parts 0 -}}
+  {{- $frag := "" -}}
+  {{- if gt (len $parts) 1 -}}
+    {{- $frag = printf "#%s" (index $parts 1) -}}
+  {{- end -}}
+  {{- $clean := strings.TrimPrefix "./" $rawPath -}}
+  {{- $href := $dest -}}
+  {{- if or (eq $clean "_index.md") (eq $clean "./") (eq $clean "") -}}
+    {{- $href = printf "%s%s" site.Home.RelPermalink $frag -}}
+  {{- else if hasSuffix $clean ".md" -}}
+    {{- $slug := strings.TrimSuffix ".md" $clean -}}
+    {{- with site.GetPage $slug -}}
+      {{- $href = printf "%s%s" .RelPermalink $frag -}}
+    {{- else -}}
+      {{- $href = printf "%s%s/%s" site.Home.RelPermalink $slug $frag -}}
+    {{- end -}}
+  {{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- end -}}
