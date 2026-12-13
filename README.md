@@ -27,6 +27,45 @@ To use `lookup` as a library in your Go project:
 go get github.com/arran4/lookup
 ```
 
+To install the consolidated `a4lookup` command-line tool:
+
+```bash
+go install github.com/arran4/lookup/cmd/a4lookup@latest
+```
+
+### Command-line usage (`a4lookup`)
+
+`a4lookup` is the single installed executable for querying JSON and YAML
+documents from the shell:
+
+- `a4lookup simple-path json` — query JSON streams using SimplePath.
+- `a4lookup simple-path yaml` — query YAML streams using SimplePath.
+- `a4lookup jsonata` — evaluate expressions using Lookup's implemented JSONata subset.
+- `a4lookup dev jsonata-import` — developer command to synchronize or verify upstream JSONata suite fixtures.
+
+```bash
+printf '{"names":["Ada","Grace"]}\n' | a4lookup simple-path json --raw 'names[-1]'
+a4lookup simple-path yaml --strict -f config.yaml -e service.name service.port
+printf '{"price":12,"qty":3}\n' | a4lookup jsonata -b vars.json '{"label": $label, "total": price * qty}'
+```
+
+#### Migrating from legacy standalone executables
+
+The legacy standalone binaries (`json-simple-path`, `yaml-simple-path`, the
+misspelled `json-simpe-path` and `yaml-simpe-path`, and `cmd/jsonata-import`)
+have been removed in favour of `a4lookup`:
+
+| Retired command | Replacement |
+|---|---|
+| `json-simple-path` / `json-simpe-path` | `a4lookup simple-path json` |
+| `yaml-simple-path` / `yaml-simpe-path` | `a4lookup simple-path yaml` |
+| `go run ./cmd/jsonata-import [verify]` | `go run ./cmd/a4lookup dev jsonata-import [--verify]` |
+
+Note that `a4lookup` uses GNU-style long options (`--raw`, `--strict`, `--json`,
+`--yaml`, `--grep`, `--count`) alongside short flags (`-r`, `-s`, `-j`, `-y`,
+`-g`, `-c`, `-f`, `-e`, `-d`, `-v`, `-n`, `-0`). Pass `--` before a positional
+path starting with `-`.
+
 ## Concepts
 
 | Concept | Description |

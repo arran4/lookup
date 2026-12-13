@@ -1,0 +1,85 @@
+format-version: 1
+cli-parser: gnu
+recursive: true
+project-provenance: false
+timestamp: false
+emit-go-generate: false
+
+# Man content
+
+```man: a4lookup EXAMPLES
+.nf
+printf '{"names":["Ada","Grace"]}\n' | a4lookup simple-path json --raw 'names[-1]'
+a4lookup simple-path yaml --strict -f config.yaml -e service.name service.port
+printf '{"price":12,"qty":3}\n' | a4lookup jsonata 'price * qty'
+.fi
+```
+
+```man: a4lookup EXIT_STATUS
+.TP
+.B 0
+Command completed successfully.
+.TP
+.B 1
+Invalid command usage, input decode error, parse/compile error, or evaluation error.
+```
+
+```man: a4lookup simple-path json EXAMPLES
+.nf
+printf '{"spec":{"replicas":3}}\n' | a4lookup simple-path json .spec.replicas
+a4lookup simple-path json -f doc.json --raw .spec.replicas
+a4lookup simple-path json -f doc.json --grep '^prod' --raw .metadata.name
+a4lookup simple-path json -f doc.json --strict -e .name -e .version
+.fi
+```
+
+```man: a4lookup simple-path json EXIT_STATUS
+.TP
+.B 0
+All documents and queries processed cleanly (missing paths skipped unless --strict).
+.TP
+.B 1
+Usage error, file/decode failure, or strict-mode parse/evaluation failure.
+```
+
+```man: a4lookup simple-path yaml EXAMPLES
+.nf
+a4lookup simple-path yaml -f doc.yaml .spec.replicas
+a4lookup simple-path yaml -f doc.yaml --json .metadata
+a4lookup simple-path yaml -f doc.yaml --strict .spec.replicas
+.fi
+```
+
+```man: a4lookup simple-path yaml EXIT_STATUS
+.TP
+.B 0
+All documents and queries processed cleanly (missing paths skipped unless --strict).
+.TP
+.B 1
+Usage error, file/decode failure, or strict-mode parse/evaluation failure.
+```
+
+```man: a4lookup jsonata EXAMPLES
+.nf
+printf '{"price":12,"qty":3}\n' | a4lookup jsonata 'price * qty'
+a4lookup jsonata -f doc.json -b vars.json '{"label": $label, "total": price * qty}'
+a4lookup jsonata -n --bind name=Ada '"Hello, " & $name'
+a4lookup jsonata -s -f items.ndjson '$count(price)'
+.fi
+```
+
+```man: a4lookup jsonata EXIT_STATUS
+.TP
+.B 0
+All expressions evaluated without error (undefined results handled per --undefined).
+.TP
+.B 1
+Usage error, decode failure, parse error, evaluation error, or --undefined=error.
+```
+
+```man: a4lookup dev jsonata-import EXAMPLES
+.nf
+go run ./cmd/a4lookup dev jsonata-import --verify
+go run ./cmd/a4lookup dev jsonata-import
+.fi
+```
