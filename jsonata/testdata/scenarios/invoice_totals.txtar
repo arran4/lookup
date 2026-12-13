@@ -1,0 +1,22 @@
+Native scenario: blocks, local variable assignment (:=), conditionals, object constructors, and $sum/$count.
+-- input.json --
+{
+  "account": "Acme",
+  "items": [
+    {"sku": "A1", "price": 12, "qty": 2},
+    {"sku": "B2", "price": 5, "qty": 4}
+  ]
+}
+-- expr.jsonata --
+(
+  $subtotal := $sum(items.(price * qty));
+  $tier := $subtotal >= 40 ? "bulk" : "standard";
+  {
+    "account": account,
+    "count": $count(items),
+    "subtotal": $subtotal,
+    "tier": $tier
+  }
+)
+-- expected.json --
+{"account":"Acme","count":2,"subtotal":44,"tier":"bulk"}

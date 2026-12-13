@@ -1,0 +1,21 @@
+Native scenario: external bindings combined with nested block shadowing.
+-- input.json --
+{
+  "base": 100
+}
+-- bindings.json --
+{
+  "rate": 2,
+  "label": "outer"
+}
+-- expr.jsonata --
+(
+  $inner := ($rate := 3; $label := "shadowed"; base * $rate);
+  {
+    "inner": $inner,
+    "outerRate": $rate,
+    "outerLabel": $label
+  }
+)
+-- expected.json --
+{"inner":300,"outerRate":2,"outerLabel":"outer"}
