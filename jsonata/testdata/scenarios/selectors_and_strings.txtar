@@ -1,0 +1,14 @@
+Native scenario: expression selectors, comparison predicates, and implemented string functions.
+-- input.json --
+{
+  "prefix": "srv",
+  "rows": [
+    {"id": "srv:alpha", "score": 10},
+    {"id": "srv:beta", "score": 25},
+    {"id": "db:gamma", "score": 30}
+  ]
+}
+-- expr.jsonata --
+rows[score >= 20 and $substringBefore(id, ":") = $$.prefix].($uppercase($substring(id, 4)) & ":" & $string(score))
+-- expected.json --
+"BETA:25"

@@ -1,0 +1,14 @@
+Native scenario: JSON decoded with UseNumber preserves exact integer tokens and supports arithmetic.
+-- input.json --
+{
+  "id": 9007199254740993,
+  "price": 12.5,
+  "qty": 2
+}
+-- expr.jsonata --
+{
+  "id": id,
+  "total": price * qty
+}
+-- expected.json --
+{"id":9007199254740993,"total":25}

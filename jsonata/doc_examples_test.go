@@ -2,12 +2,11 @@ package jsonata
 
 import (
 	"encoding/json"
+	"github.com/arran4/lookup"
+	"github.com/stretchr/testify/assert"
 	"io/fs"
 	"path"
 	"testing"
-
-	"github.com/arran4/lookup"
-	"github.com/stretchr/testify/assert"
 )
 
 var sampleData = []byte(`{"foo":{"bar":42,"blah":[{"baz":{"fud":"hello"}},{"baz":{"fud":"world"}},{"bazz":"gotcha"}],"blah.baz":"here"},"bar":98}`)
@@ -220,4 +219,30 @@ func TestDocExampleFromMillis(t *testing.T) {
 	skipIf(t, testFeatureDateTimeFunctions, "date-time functions")
 	out := run(t, nil, "$fromMillis(0)")
 	assert.Equal(t, "1970-01-01T00:00:00.000Z", out)
+}
+
+const (
+	testFeatureDotNavigation        = true
+	testFeatureArrayIndexNavigation = true
+	testFeatureEqualityFilter       = true
+	testFeatureFunctionCalls        = false
+	testFeaturePredicate            = false
+	testFeaturePathOperators        = false
+	testFeatureNumericOperators     = false
+	testFeatureBooleanOperators     = false
+	testFeatureBooleanFunctions     = false
+	testFeatureStringFunctions      = false
+	testFeatureNumericFunctions     = false
+	testFeatureAggregationFunctions = false
+	testFeatureArrayFunctions       = false
+	testFeatureObjectFunctions      = false
+	testFeatureHigherOrderFunctions = false
+	testFeatureDateTimeFunctions    = false
+	testFeatureRegex                = false
+)
+
+func skipIf(t *testing.T, feature bool, name string) {
+	if !feature {
+		t.Skip("feature: " + name + " not ready for implementation")
+	}
 }

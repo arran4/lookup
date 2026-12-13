@@ -1,0 +1,19 @@
+Native scenario: missing paths yield undefined, explicit JSON null stays null, and division by zero returns an error.
+-- missing.json --
+{"present": null}
+-- missing.jsonata --
+missing
+-- missing_undefined --
+true
+-- null.json --
+{"present": null}
+-- null.jsonata --
+present
+-- null_expected.json --
+null
+-- divzero.json --
+{"n": 1}
+-- divzero.jsonata --
+n / 0
+-- divzero_error.txt --
+division by zero
